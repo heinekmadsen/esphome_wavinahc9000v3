@@ -1216,7 +1216,7 @@ void WavinZoneClimate::control(const climate::ClimateCall &call) {
   // Mode control
   if (call.get_mode().has_value()) {
     auto m = *call.get_mode();
-  ESP_LOGD(TAG, "CTRL: mode=%s for %s", (m == climate::CLIMATE_MODE_OFF ? "OFF" : "HEAT"), this->get_name().c_str());
+  ESP_LOGD(TAG, "CTRL: mode=%s for %s", (m == climate::CLIMATE_MODE_OFF ? "OFF" : "HEAT"), LOG_STR_ARG(this->get_log_name()));
   if (this->parent_->get_allow_mode_writes()) {
       if (this->single_channel_set_) {
         this->parent_->write_channel_mode(this->single_channel_, m);
@@ -1224,7 +1224,7 @@ void WavinZoneClimate::control(const climate::ClimateCall &call) {
         for (auto ch : this->members_) this->parent_->write_channel_mode(ch, m);
       }
     } else {
-      ESP_LOGW(TAG, "Mode writes disabled by config; skipping write for %s", this->get_name().c_str());
+      ESP_LOGW(TAG, "Mode writes disabled by config; skipping write for %s", LOG_STR_ARG(this->get_log_name()));
     }
     this->mode = (m == climate::CLIMATE_MODE_OFF) ? climate::CLIMATE_MODE_OFF : climate::CLIMATE_MODE_HEAT;
   }
@@ -1232,7 +1232,7 @@ void WavinZoneClimate::control(const climate::ClimateCall &call) {
   // Target temperature
   if (call.get_target_temperature().has_value()) {
     float t = *call.get_target_temperature();
-  ESP_LOGD(TAG, "CTRL: target=%.1fC for %s", t, this->get_name().c_str());
+  ESP_LOGD(TAG, "CTRL: target=%.1fC for %s", t, LOG_STR_ARG(this->get_log_name()));
     // If we're turning OFF in the same call, skip setpoint write to avoid switching back to MANUAL
     bool turning_off = call.get_mode().has_value() && (*call.get_mode() == climate::CLIMATE_MODE_OFF);
     if (!turning_off) {
@@ -1283,11 +1283,11 @@ void WavinZoneClimate::control(const climate::ClimateCall &call) {
     }
     // Write only the values that actually changed after adjustment
     if (!std::isnan(new_lo) && (std::isnan(current_lo) || std::fabs(new_lo - current_lo) > 0.049f)) {
-      ESP_LOGD(TAG, "CTRL: floor min(write)=%.1fC (req%s) for %s", new_lo, has_lo?" set":" implied", this->get_name().c_str());
+      ESP_LOGD(TAG, "CTRL: floor min(write)=%.1fC (req%s) for %s", new_lo, has_lo?" set":" implied", LOG_STR_ARG(this->get_log_name()));
       this->parent_->write_channel_floor_min_temperature(this->single_channel_, new_lo);
     }
     if (!std::isnan(new_hi) && (std::isnan(current_hi) || std::fabs(new_hi - current_hi) > 0.049f)) {
-      ESP_LOGD(TAG, "CTRL: floor max(write)=%.1fC (req%s) for %s", new_hi, has_hi?" set":" implied", this->get_name().c_str());
+      ESP_LOGD(TAG, "CTRL: floor max(write)=%.1fC (req%s) for %s", new_hi, has_hi?" set":" implied", LOG_STR_ARG(this->get_log_name()));
       this->parent_->write_channel_floor_max_temperature(this->single_channel_, new_hi);
     }
   }
